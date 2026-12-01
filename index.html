@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b16">
+<meta name="description" content="Geely EX2 charging cost and time estimator.">
+<meta name="application-name" content="EX2 Charge Lab">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EX2 Charge Lab">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>EX2 // Charge Lab</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800;900&display=swap');
+:root{--bg:#070b16;--panel:#0e1628;--panel2:#111d32;--line:#25344d;--muted:#8796ad;--white:#f3f7ff;--blue:#6288ff;--cyan:#49d7ef;--green:#55e6ac;--orange:#ffbd69;--ease:cubic-bezier(.16,1,.3,1);--mono:'DM Mono',monospace;--sans:Manrope,system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:var(--sans);padding:18px 18px 56px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}button{cursor:pointer}::selection{background:#6a8fff55}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.72}
+.ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;background:radial-gradient(ellipse at 15% 8%,#2449a522,transparent 35%),radial-gradient(ellipse at 92% 42%,#12a8bd14,transparent 32%),linear-gradient(180deg,#080d1a 0%,#070b16 65%)}
+.ambient:before,.ambient:after{content:"";position:absolute;width:42vw;height:42vw;min-width:360px;min-height:360px;border:1px solid #7697ff12;border-radius:50%;filter:blur(.2px);animation:slowOrbit 34s linear infinite}
+.ambient:before{top:-22vw;right:-10vw;box-shadow:0 0 0 32px #7697ff08,0 0 0 80px #7697ff05,0 0 100px #2465ff0b}
+.ambient:after{bottom:-34vw;left:-18vw;width:55vw;height:55vw;animation-direction:reverse;box-shadow:0 0 0 45px #41d8ef07,0 0 0 100px #41d8ef04}
+@keyframes slowOrbit{to{transform:rotate(360deg)}}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin:0 2px 24px;animation:dropIn .8s var(--ease) both}
+.brand{display:flex;align-items:center;gap:12px}.brand-icon{width:42px;height:42px;border:1px solid #7292ff55;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#284b9c,#12264a);box-shadow:0 0 28px #416eff35,inset 0 1px #ffffff33;position:relative;overflow:hidden}
+.brand-icon:after{content:"";position:absolute;inset:-60%;background:linear-gradient(100deg,transparent 42%,#fff5 50%,transparent 58%);transform:translateX(-90%) rotate(25deg);animation:logoSweep 4s ease-in-out infinite}
+@keyframes logoSweep{0%,55%{transform:translateX(-90%) rotate(25deg)}85%,100%{transform:translateX(90%) rotate(25deg)}}
+.brand-icon svg{width:23px;position:relative;z-index:1}.brand-name{font-size:13px;letter-spacing:.16em;font-weight:900}.brand-name span{color:var(--cyan)}.brand-sub{font:9px var(--mono);color:#8393ad;letter-spacing:.13em;margin-top:3px}
+.status{display:flex;align-items:center;gap:9px;border:1px solid #29425c;background:#0d1a2a99;border-radius:999px;padding:9px 13px;color:#a8bad2;font:9px var(--mono);letter-spacing:.1em}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 #55e6ac80;animation:livePulse 1.8s infinite}
+@keyframes livePulse{70%{box-shadow:0 0 0 8px #55e6ac00}100%{box-shadow:0 0 0 0 #55e6ac00}}
+.hero{position:relative;min-height:280px;border:1px solid #31476b;border-radius:30px;overflow:hidden;background:linear-gradient(112deg,#101e39 0%,#12294a 47%,#0c354a 100%);box-shadow:0 28px 90px #0008,inset 0 1px #ffffff18;display:flex;align-items:center;padding:34px 40px;isolation:isolate;animation:heroEnter 1.1s var(--ease) both}
+@keyframes heroEnter{from{opacity:0;transform:translateY(28px) scale(.985);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 20%,#ffffff08 42%,transparent 65%);background-size:220% 100%;animation:heroGlint 8s ease-in-out infinite}
+@keyframes heroGlint{0%,30%{background-position:140% 0}70%,100%{background-position:-120% 0}}
+.hero-copy{position:relative;z-index:3;max-width:590px}.overline{font:10px var(--mono);letter-spacing:.22em;color:#8cbaff;display:flex;align-items:center;gap:10px}.overline:before{content:"";width:23px;height:1px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+h1{font-size:clamp(32px,5.2vw,57px);line-height:1.02;letter-spacing:-.075em;margin:17px 0 12px;font-weight:900}h1 .gradient{background:linear-gradient(90deg,#fff 5%,#9fc5ff 45%,#62e5e7 90%);background-size:180% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:textFlow 6s linear infinite}
+@keyframes textFlow{to{background-position:180% center}}
+.hero-copy p{color:#a9bad2;font-size:12px;line-height:1.8;max-width:430px;margin:0}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:23px}.chip{font:9px var(--mono);color:#d4e3fa;background:#ffffff0a;border:1px solid #ffffff1b;border-radius:9px;padding:8px 10px;backdrop-filter:blur(8px)}.chip b{color:white}
+.hero-art{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:min(43%,480px);height:270px;z-index:2}
+.orbit{position:absolute;width:300px;height:300px;right:40px;top:-12px;border:1px solid #81b9ff24;border-radius:50%;box-shadow:0 0 0 24px #81b9ff08,0 0 0 56px #81b9ff05;animation:orbit 28s linear infinite}
+.orbit:before,.orbit:after{content:"";position:absolute;border-radius:50%;width:8px;height:8px;background:var(--cyan);box-shadow:0 0 18px 5px #49d7ef88;top:40px;left:39px}
+.orbit:after{width:5px;height:5px;background:#a2baff;top:auto;left:auto;right:28px;bottom:73px;box-shadow:0 0 18px 4px #668aff99}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.car{position:absolute;width:100%;right:-12px;top:58px;filter:drop-shadow(0 22px 24px #0009);animation:carFloat 5s ease-in-out infinite}
+@keyframes carFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.car-glow{position:absolute;width:75%;height:50px;right:5%;bottom:38px;border-radius:50%;background:#41d5ef24;filter:blur(24px);animation:glowPulse 3s ease-in-out infinite alternate}
+@keyframes glowPulse{to{opacity:.45;transform:scaleX(.8)}}
+.art-label{position:absolute;right:4px;bottom:15px;font:9px var(--mono);letter-spacing:.18em;color:#8bb4db}
+.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);gap:18px;margin-top:19px;align-items:start}
+.stack{display:grid;gap:17px}.panel{position:relative;border:1px solid #263651;border-radius:24px;background:linear-gradient(145deg,#111c30ed,#0d1728f2);box-shadow:0 18px 55px #0004,inset 0 1px #ffffff0a;padding:22px;overflow:hidden;transition:border-color .35s,transform .45s var(--ease),box-shadow .35s}
+.panel:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,#ffffff04,transparent 34%);opacity:.8}
+.panel:hover{border-color:#3b5478;box-shadow:0 24px 70px #0006,inset 0 1px #ffffff0e;transform:translateY(-2px)}
+.reveal{opacity:0;transform:translateY(30px) scale(.99);filter:blur(5px);transition:opacity .8s var(--ease),transform .8s var(--ease),filter .8s var(--ease)}
+.reveal.in{opacity:1;transform:none;filter:none}
+.panel-head{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:20px}.panel-title{font-size:15px;font-weight:900;letter-spacing:-.04em}.panel-sub{font-size:10px;color:#8495ad;line-height:1.6;margin-top:5px}.step{font:9px var(--mono);color:#7e9ac0;border:1px solid #2d4260;background:#15243b;padding:7px 9px;border-radius:8px;white-space:nowrap}
+.battery-stage{position:relative;border:1px solid #2c4160;border-radius:19px;padding:17px;background:radial-gradient(ellipse at 50% 0%,#274b7733,transparent 70%),#0b1424;overflow:hidden}
+.battery-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 25%,#8fc5ff0b 49%,transparent 70%);transform:translateX(-100%);animation:stageSweep 6s ease-in-out infinite}
+@keyframes stageSweep{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+.battery-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}.micro{font:9px var(--mono);letter-spacing:.15em;color:#8298b5}.battery-percent{font-size:15px;font-weight:900}.battery-percent em{font-style:normal;color:#7186a5;font-size:11px;margin:0 5px}
+.battery-shell{position:relative;height:54px;border:2px solid #647995;border-radius:13px;padding:4px;margin:17px 8px 8px 0;background:#070e1a;box-shadow:inset 0 3px 10px #0008,0 0 22px #0005}
+.battery-shell:after{content:"";position:absolute;right:-9px;top:16px;width:6px;height:18px;border-radius:0 4px 4px 0;background:#647995}
+.battery-level{height:100%;width:0;border-radius:7px;position:relative;overflow:hidden;background:linear-gradient(90deg,#3479ff,#43cbe9 58%,#58e7b0);box-shadow:0 0 24px #39bde977;transition:width 1s var(--ease)}
+.battery-level:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(110deg,transparent 0 18px,#ffffff22 19px 20px);animation:chargeTexture 1.1s linear infinite}
+.battery-level:after{content:"";position:absolute;top:-10%;bottom:-10%;width:55px;background:linear-gradient(90deg,transparent,#fff9,transparent);filter:blur(4px);animation:chargeSpark 2.4s ease-in-out infinite}
+@keyframes chargeTexture{to{background-position:40px 0}}@keyframes chargeSpark{0%,100%{left:-60px}70%{left:110%}}
+.battery-ends{display:flex;justify-content:space-between;font:9px var(--mono);color:#687b97}.battery-ends strong{color:#58ddb2;font-weight:500}
+.soc-control{margin-top:21px}.control-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.control-label{font-size:11px;font-weight:800;color:#c4d2e6}.control-value{font:24px var(--mono);letter-spacing:-.08em;color:#82aaff;text-shadow:0 0 20px #668bff4c}.control-value small{font:11px var(--sans);color:#7487a5;margin-left:2px}
+.range{appearance:none;width:100%;height:8px;border-radius:30px;background:linear-gradient(90deg,#527bff var(--fill,0%),#26364e var(--fill,0%));outline:none;margin:15px 0 9px;cursor:pointer;box-shadow:inset 0 1px 4px #0007}
+.range::-webkit-slider-thumb{appearance:none;width:25px;height:25px;border-radius:50%;border:5px solid #b8ccff;background:#fff;box-shadow:0 0 0 5px #638bff24,0 0 24px #658effaa;transition:transform .22s var(--ease),box-shadow .22s}
+.range:active::-webkit-slider-thumb{transform:scale(1.22);box-shadow:0 0 0 10px #638bff24,0 0 30px #658eff}
+.range::-moz-range-thumb{width:15px;height:15px;border-radius:50%;border:5px solid #b8ccff;background:#fff;box-shadow:0 0 0 5px #638bff24,0 0 24px #658effaa}
+.range:active::-moz-range-thumb{transform:scale(1.2)}
+.range-labels{display:flex;justify-content:space-between;color:#60738f;font:9px var(--mono)}
+.quick-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.quick{border:1px solid #2a3b57;background:#142239;color:#8da1bf;border-radius:9px;padding:8px 12px;font:10px var(--mono);transition:all .25s var(--ease)}
+.quick:hover{transform:translateY(-3px);border-color:#6d8fff;color:#fff;box-shadow:0 8px 20px #345dba30}.quick.active{background:linear-gradient(135deg,#315fd6,#247eaf);border-color:#7e9fff;color:white;box-shadow:0 0 22px #467eff44;animation:buttonPop .35s var(--ease)}
+@keyframes buttonPop{50%{transform:scale(1.08)}}
+.target-separator{height:1px;background:linear-gradient(90deg,transparent,#2a3b54,transparent);margin:21px 0}
+.charger-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.charger{position:relative;overflow:hidden;text-align:left;border:1px solid #2a3b56;border-radius:15px;padding:13px 10px;background:linear-gradient(145deg,#15243b,#101a2d);color:#dbe7f8;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
+.charger:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,#ffffff0e 50%,transparent 75%);transform:translateX(-120%);transition:transform .6s var(--ease)}
+.charger:hover:before{transform:translateX(120%)}.charger:hover{transform:translateY(-4px) scale(1.015);border-color:#678bff;box-shadow:0 12px 25px #0005}
+.charger.selected{border-color:#6d91ff;background:linear-gradient(145deg,#1e3763,#132d4d);box-shadow:inset 0 0 0 1px #7ca0ff33,0 0 24px #416eff2a;animation:buttonPop .4s var(--ease)}
+.charger.selected:after{content:"✓";position:absolute;right:8px;top:8px;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:#7da0ff;color:#081329;font-size:10px;font-weight:900;animation:checkPop .35s var(--ease)}
+@keyframes checkPop{from{transform:scale(0) rotate(-90deg)}to{transform:scale(1) rotate(0)}}
+.charger-icon{width:32px;height:32px;border-radius:10px;background:#253a5b;display:grid;place-items:center;margin-bottom:12px;color:#92b4ff;font-size:18px}.charger.selected .charger-icon{background:#355b9d;color:#d4e5ff;box-shadow:0 0 18px #5685ff44}
+.charger b{display:block;font-size:11px;font-weight:900}.charger small{display:block;color:#8093b0;font:9px var(--mono);margin-top:5px}
+.field-row{display:flex;align-items:center;gap:12px;margin-top:13px;padding:11px 13px;border:1px solid #293b55;border-radius:12px;background:#0b1525}.field-row label{font-size:10px;color:#9bacc3;flex:1}.field-row input,.field input{color:#e5efff;background:#0c1728;border:1px solid #31435f;border-radius:9px;outline:none;padding:9px 10px;font:12px var(--mono);transition:border .2s,box-shadow .2s}.field-row input{width:80px;text-align:right}.field-row input:focus,.field input:focus{border-color:#7297ff;box-shadow:0 0 0 4px #5a82ff1c}.field-row span{font:10px var(--mono);color:#7186a5}
+details{border-top:1px solid #273750;margin-top:14px;padding-top:13px}summary{cursor:pointer;list-style:none;color:#93a6c2;font-size:10px;font-weight:800;display:flex;justify-content:space-between;align-items:center}summary::-webkit-details-marker{display:none}summary:after{content:"＋";font:16px var(--mono);color:#83a5ff;transition:transform .3s}details[open] summary:after{transform:rotate(45deg)}.advanced{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;animation:expand .35s var(--ease)}@keyframes expand{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.field label{display:block;color:#8ea1bd;font-size:9px;font-weight:800;margin-bottom:6px}.field input{width:100%;height:40px}
+.result-panel{background:radial-gradient(ellipse at 90% 0%,#1c4b7155,transparent 46%),linear-gradient(145deg,#142746,#0b1b30 78%);border-color:#38547b;min-height:300px}
+.result-panel:after{content:"";position:absolute;width:300px;height:300px;right:-130px;top:-140px;border:1px solid #8bcaff1b;border-radius:50%;box-shadow:0 0 0 28px #8bcaff08,0 0 0 62px #8bcaff05;animation:slowOrbit 25s linear infinite}
+.result-head{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}.result-title{font:9px var(--mono);letter-spacing:.18em;color:#9bb4d4}.live-badge{font:8px var(--mono);letter-spacing:.12em;color:#65e5b3;border:1px solid #55e6ac3d;background:#55e6ac0e;padding:6px 8px;border-radius:7px;display:flex;gap:6px;align-items:center}.live-badge:before{content:"";width:5px;height:5px;border-radius:50%;background:#55e6ac;box-shadow:0 0 9px #55e6ac;animation:livePulse 1.5s infinite}
+.total-wrap{position:relative;z-index:2;margin-top:24px}.total-label{font:9px var(--mono);letter-spacing:.15em;color:#8ea9cb}.total{font-size:clamp(34px,5vw,49px);font-weight:900;letter-spacing:-.075em;margin:8px 0 3px;line-height:1.05;background:linear-gradient(90deg,#fff,#9ccfff,#fff);background-size:200% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:priceFlow 7s linear infinite}
+@keyframes priceFlow{to{background-position:200% center}}
+.total-caption{font-size:10px;color:#91a9c8}
+.result-line{height:1px;background:linear-gradient(90deg,#ffffff26,transparent);margin:22px 0 17px;position:relative;z-index:2}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative;z-index:2}.metric{border-left:2px solid #6b91ff;padding-left:11px}.metric:nth-child(2){border-color:#4ed8ce}.metric span{display:block;font:9px var(--mono);color:#91a9c8}.metric b{display:block;font-size:17px;font-weight:900;margin-top:5px;letter-spacing:-.04em}
+.time-card{position:relative;z-index:2;margin-top:18px;border:1px solid #5476a0;background:linear-gradient(100deg,#294b77aa,#143a57aa);border-radius:15px;padding:14px;display:flex;align-items:center;gap:13px;overflow:hidden}
+.time-card:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,#ffffff14,transparent);transform:translateX(-100%);animation:stageSweep 4s ease-in-out infinite}
+.time-icon{width:40px;height:40px;border-radius:12px;background:#ffffff13;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px #ffffff22}.time-icon svg{width:23px;animation:clockTurn 12s linear infinite}
+@keyframes clockTurn{to{transform:rotate(360deg)}}
+.time-card span{display:block;font:8px var(--mono);letter-spacing:.15em;color:#a6c4e6}.time-card b{display:block;font-size:23px;letter-spacing:-.05em;margin-top:2px}
+.result-note{font-size:9px;color:#8298b5;line-height:1.6;margin-top:13px;position:relative;z-index:2}
+.breakdown{padding:21px}.break-title{font-size:13px;font-weight:900;letter-spacing:-.03em;margin-bottom:13px}.bill-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #25344a;font-size:10px}.bill-row span{color:#8ea0ba}.bill-row b{font:11px var(--mono);color:#e2edff}.bill-row.final{border:0;padding-top:14px}.bill-row.final span,.bill-row.final b{font-weight:900;color:white;font-size:12px}
+.kwh-box{position:relative;margin-top:14px;border:1px solid #276454;border-radius:17px;padding:16px;background:radial-gradient(ellipse at 100% 0%,#2d9e7550,transparent 58%),linear-gradient(135deg,#102d2c,#102a31);overflow:hidden}
+.kwh-box:before{content:"";position:absolute;width:130px;height:130px;border:1px solid #6cf0b022;border-radius:50%;right:-35px;top:-70px;box-shadow:0 0 0 14px #6cf0b00a;animation:slowOrbit 18s linear infinite}
+.kwh-label{font:8px var(--mono);letter-spacing:.16em;color:#7be4ba}.kwh{font:30px var(--mono);letter-spacing:-.08em;color:#75edbb;margin:6px 0 4px;text-shadow:0 0 22px #57e4a744}.kwh-hint{font-size:9px;color:#91b8a9;line-height:1.55;max-width:280px}.copy{position:relative;z-index:2;margin-top:11px;border:1px solid #438f76;background:#174c43;color:#a5ffda;border-radius:9px;padding:8px 12px;font:9px var(--mono);transition:transform .25s var(--ease),box-shadow .25s}.copy:hover{transform:translateY(-2px);box-shadow:0 7px 20px #2bd49b33}.copy:active{transform:scale(.95)}
+.payment-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:9px;color:#7287a5;line-height:1.6;margin-top:10px}.reset-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px}.auto-note{font:8px var(--mono);color:#7b91b1}.reset{border:1px solid #354762;background:#142239;color:#a9bad2;border-radius:9px;padding:8px 11px;font:9px var(--mono);transition:.25s}.reset:hover{border-color:#88a5ff;color:#fff;transform:rotate(-3deg)}
+.footer{display:flex;justify-content:space-between;gap:15px;color:#62748f;font:8px var(--mono);letter-spacing:.08em;margin:17px 4px 0}
+.toast{position:fixed;z-index:20;left:50%;bottom:24px;transform:translate(-50%,25px) scale(.9);opacity:0;pointer-events:none;background:#173d38;border:1px solid #4cba91;color:#c4ffe6;border-radius:12px;padding:12px 16px;font:10px var(--mono);box-shadow:0 15px 45px #0008;transition:.35s var(--ease)}.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:#a5c2ff66;transform:scale(0);animation:ripple .65s ease-out forwards}@keyframes ripple{to{transform:scale(4);opacity:0}}
+.num-change{animation:numChange .48s var(--ease)}@keyframes numChange{0%{transform:translateY(5px);opacity:.45;filter:blur(3px)}65%{transform:translateY(-2px);opacity:1;filter:none}100%{transform:none}}
+@media(max-width:850px){.hero{padding:29px 27px;min-height:255px}.hero-art{right:-5%;width:46%;opacity:.8}.layout{grid-template-columns:1fr}.stack.right{grid-template-columns:1fr 1fr;align-items:start}.result-panel{grid-row:span 2}}
+@media(max-width:600px){body{padding:12px 10px 35px}.topbar{margin-bottom:14px}.status{font-size:8px;padding:8px 10px}.hero{padding:25px 21px 190px;min-height:0;border-radius:23px}.hero-copy{max-width:100%}h1{font-size:37px}.hero-copy p{max-width:340px;font-size:11px}.hero-art{width:74%;height:190px;top:auto;bottom:-24px;right:3%;transform:none;opacity:.8}.orbit{width:210px;height:210px;right:35px;top:-3px}.car{top:38px;right:-6px}.art-label{bottom:15px;right:0;font-size:7px}.layout{margin-top:13px;gap:13px}.stack{gap:13px}.panel{padding:17px;border-radius:20px}.panel-head{margin-bottom:16px}.charger-grid{grid-template-columns:repeat(2,1fr)}.charger{padding:12px}.stack.right{display:grid;grid-template-columns:1fr}.result-panel{grid-row:auto}.total{font-size:42px}.payment-grid{gap:9px}.footer{flex-direction:column;gap:6px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none;filter:none}}
+</style>
+</head>
+<body>
+<div class="ambient"></div><canvas id="fx"></canvas>
+<div class="wrap">
+<header class="topbar">
+ <div class="brand"><div class="brand-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M13.2 2.8 5.8 13h5.1l-.3 8.2L18.4 10h-5.1l-.1-7.2Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg></div><div><div class="brand-name">EX2 <span>//</span> CHARGE LAB</div><div class="brand-sub">SMART EV CHARGING ESTIMATOR</div></div></div>
+ <div style="display:flex;align-items:center;gap:9px"><button id="installBtn" hidden style="border:1px solid #6288ff66;background:#203b6b;color:#dceaff;border-radius:999px;padding:9px 13px;font:9px 'DM Mono',monospace;letter-spacing:.08em">＋ INSTALL APP</button><div class="status"><i class="status-dot"></i> SYSTEM READY <span style="color:#536b89">/</span> PWA</div></div>
+</header>
+<section class="hero">
+ <div class="hero-copy">
+  <div class="overline">GEELY EX2 · CHARGING INTELLIGENCE</div>
+  <h1>Power up.<br><span class="gradient">Stay in control.</span></h1>
+  <p>Simulasikan kebutuhan energi, estimasi waktu, dan biaya charging. Atur semuanya secara real-time dalam satu dashboard.</p>
+  <div class="hero-chips"><div class="chip"><b>40,8 kWh</b> · BATTERY</div><div class="chip"><b>70 kW</b> · MAX DC INPUT*</div><div class="chip"><b>CCS2</b> · CONNECTOR</div></div>
+ </div>
+ <div class="hero-art" aria-hidden="true">
+  <div class="orbit"></div><div class="car-glow"></div>
+  <svg class="car" viewBox="0 0 560 250" fill="none">
+   <defs><linearGradient id="body" x1="60" y1="80" x2="470" y2="205" gradientUnits="userSpaceOnUse"><stop stop-color="#e9f4ff"/><stop offset=".32" stop-color="#7fa8d5"/><stop offset=".62" stop-color="#d8eaff"/><stop offset="1" stop-color="#567cae"/></linearGradient><linearGradient id="glass" x1="180" y1="52" x2="370" y2="145" gradientUnits="userSpaceOnUse"><stop stop-color="#7ee4f3"/><stop offset="1" stop-color="#1b3f68"/></linearGradient><linearGradient id="light" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#53e8ff"/></linearGradient></defs>
+   <ellipse cx="285" cy="205" rx="220" ry="16" fill="#000" opacity=".35"/>
+   <path d="M78 160c9-20 26-31 55-39l59-58c12-12 28-18 46-18h112c23 0 40 10 55 28l42 49 41 13c15 5 24 17 27 34l2 15c1 9-6 16-15 16h-38c-4-27-23-45-51-45s-48 18-52 45H197c-4-27-23-45-51-45s-47 18-51 45H72c-11 0-18-9-16-20l3-13c2-5 9-7 19-7Z" fill="url(#body)" stroke="#d4e9ff" stroke-width="2"/>
+   <path d="m206 64-57 55h123V57h-34c-13 0-23 2-32 7Zm80-7v62h145l-40-46c-10-11-22-16-38-16H286Z" fill="url(#glass)" stroke="#b9d8f0" stroke-width="2"/>
+   <path d="M274 58v61M153 122h295" stroke="#e7f5ff" stroke-opacity=".5" stroke-width="2"/>
+   <path d="M69 154c14-7 29-10 45-10h31" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+   <path d="M459 146c17 0 31 5 43 14" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+   <path d="M77 170h31" stroke="#58e8ff" stroke-width="7" stroke-linecap="round" filter="url(#none)"/>
+   <path d="M470 167h34" stroke="#ff7582" stroke-width="6" stroke-linecap="round"/>
+   <path d="M173 125h72M301 125h94" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+   <circle cx="146" cy="187" r="31" fill="#101b2c" stroke="#b8d6f5" stroke-width="5"/><circle cx="146" cy="187" r="18" fill="#5e7796" stroke="#dcecff" stroke-width="3"/><circle cx="146" cy="187" r="6" fill="#d8eaff"/>
+   <circle cx="406" cy="187" r="31" fill="#101b2c" stroke="#b8d6f5" stroke-width="5"/><circle cx="406" cy="187" r="18" fill="#5e7796" stroke="#dcecff" stroke-width="3"/><circle cx="406" cy="187" r="6" fill="#d8eaff"/>
+   <path d="M258 157h34" stroke="#f5fbff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  </svg>
+  <div class="art-label">ELECTRIC MOBILITY / 01</div>
+ </div>
+</section>
+
+<main class="layout">
+<div class="stack">
+<section class="panel reveal">
+ <div class="panel-head"><div><div class="panel-title">Battery configuration</div><div class="panel-sub">Geser untuk menentukan SOC awal dan target pengisian.</div></div><div class="step">01 / BATTERY</div></div>
+ <div class="battery-stage">
+  <div class="battery-top"><span class="micro">LIVE BATTERY SIMULATION</span><span class="battery-percent" id="batteryText">0% <em>→</em> 0%</span></div>
+  <div class="battery-shell"><div class="battery-level" id="batteryLevel"></div></div>
+  <div class="battery-ends"><span>0% / EMPTY</span><strong id="gainText">+0% CHARGE</strong><span>100% / FULL</span></div>
+ </div>
+ <div class="soc-control">
+  <div class="control-top"><span class="control-label">Current battery</span><div class="control-value"><span id="socOut">0</span><small>%</small></div></div>
+  <input class="range" id="soc" type="range" min="0" max="100" step="1" value="0"><div class="range-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+ </div>
+ <div class="target-separator"></div>
+ <div class="soc-control" style="margin-top:0">
+  <div class="control-top"><span class="control-label">Target battery</span><div class="control-value"><span id="targetOut">0</span><small>%</small></div></div>
+  <input class="range" id="target" type="range" min="0" max="100" step="1" value="0"><div class="range-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+  <div class="quick-row"><button class="quick" data-target="60" onclick="setTarget(60)">60%</button><button class="quick" data-target="80" onclick="setTarget(80)">80%</button><button class="quick" data-target="90" onclick="setTarget(90)">90%</button><button class="quick" data-target="100" onclick="setTarget(100)">100%</button></div>
+ </div>
+</section>
+
+<section class="panel reveal">
+ <div class="panel-head"><div><div class="panel-title">Charging station</div><div class="panel-sub">Pilih output dispenser yang akan digunakan.</div></div><div class="step">02 / POWER</div></div>
+ <div class="charger-grid">
+  <button class="charger" data-power="7" data-type="AC" onclick="choosePower(this)"><div class="charger-icon">⌂</div><b>AC 7 kW</b><small>TYPE 2</small></button>
+  <button class="charger" data-power="22" data-type="AC" onclick="choosePower(this)"><div class="charger-icon">⌂</div><b>AC 22 kW</b><small>TYPE 2</small></button>
+  <button class="charger" data-power="50" data-type="DC" onclick="choosePower(this)"><div class="charger-icon">ϟ</div><b>DC 50 kW</b><small>CCS2 FAST</small></button>
+  <button class="charger selected" data-power="70" data-type="DC" onclick="choosePower(this)"><div class="charger-icon">ϟ</div><b>DC 70 kW</b><small>CCS2 FAST</small></button>
+ </div>
+ <div class="field-row"><label for="customPower">Custom dispenser output</label><input id="customPower" type="number" min="1" max="350" placeholder="70"><span>kW</span></div>
+ <details><summary>Advanced battery & efficiency settings</summary><div class="advanced">
+  <div class="field"><label for="eff">ENERGY EFFICIENCY (%)</label><input id="eff" type="number" min="50" max="100" step="1" value="90"></div>
+  <div class="field"><label for="capacity">BATTERY CAPACITY (kWh)</label><input id="capacity" type="number" min="1" max="200" step=".1" value="40.8"></div>
+ </div></details>
+</section>
+
+<section class="panel reveal">
+ <div class="panel-head"><div><div class="panel-title">Payment configuration</div><div class="panel-sub">Sesuaikan tarif, pajak, dan biaya transaksi.</div></div><div class="step">03 / PAYMENT</div></div>
+ <div class="payment-grid">
+  <div class="field"><label for="rate">TARIF ENERGI (Rp/kWh)</label><input id="rate" type="number" min="0" max="100000" step=".01" value="2466.78"></div>
+  <div class="field"><label for="pbjt">PBJT LISTRIK (%)</label><input id="pbjt" type="number" min="0" max="100" step=".1" value="4"></div>
+  <div class="field"><label for="admin">ADMIN GOPAY (Rp)</label><input id="admin" type="number" min="0" max="100000" step="100" value="1500"></div>
+  <div class="field"><label for="billKwh">MANUAL kWh (OPSIONAL)</label><input id="billKwh" type="number" min="0" max="500" step=".1" placeholder="Auto"></div>
+ </div>
+ <div class="hint">Kosongkan input manual untuk menggunakan estimasi kebutuhan energi berdasarkan perubahan SOC.</div>
+ <div class="reset-row"><span class="auto-note">● LIVE RECALCULATION ENABLED</span><button class="reset" onclick="resetAll()">↻ RESET ALL</button></div>
+</section>
+</div>
+
+<aside class="stack right">
+<section class="panel result-panel reveal">
+ <div class="result-head"><span class="result-title">CHARGING SESSION / OUTPUT</span><span class="live-badge">LIVE ESTIMATE</span></div>
+ <div class="total-wrap"><div class="total-label">ESTIMATED TOTAL PAYMENT</div><div class="total" id="totalCost">Rp0</div><div class="total-caption">Estimasi total pembayaran sesi charging</div></div>
+ <div class="result-line"></div>
+ <div class="metrics"><div class="metric"><span>ENERGY TO BATTERY</span><b id="batteryKwh">0 kWh</b></div><div class="metric"><span>ENERGY FROM CHARGER</span><b id="meterKwh">0 kWh</b></div></div>
+ <div class="time-card"><div class="time-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#b8e9ff" stroke-width="1.5"/><path d="M12 6v6l4 2" stroke="#b8e9ff" stroke-width="1.8" stroke-linecap="round"/><path d="M12 1v2M23 12h-2" stroke="#52dced" stroke-width="1.5" stroke-linecap="round"/></svg></div><div><span>ESTIMATED CHARGING TIME</span><b id="timeText">0 menit</b></div></div>
+ <div class="result-note" id="estimateNote">Estimasi waktu merupakan model perkiraan, bukan jaminan durasi aktual.</div>
+</section>
+
+<section class="panel breakdown reveal">
+ <div class="break-title">Payment breakdown</div>
+ <div class="bill-row"><span>Energi listrik</span><b id="energyCost">Rp0</b></div>
+ <div class="bill-row"><span>PBJT tenaga listrik <em id="pbjtLabel" style="font-style:normal">4%</em></span><b id="pbjtCost">Rp0</b></div>
+ <div class="bill-row"><span>Admin GoPay</span><b id="adminCost">Rp1.500</b></div>
+ <div class="bill-row final"><span>Total pembayaran</span><b id="totalCost2">Rp0</b></div>
+ <div class="kwh-box"><div class="kwh-label">RECOMMENDED TRANSACTION ENERGY</div><div class="kwh" id="recommendedKwh">0,0 kWh</div><div class="kwh-hint" id="kwhHint">Estimasi energi yang perlu dimasukkan pada transaksi.</div><button class="copy" onclick="copyKwh()">↗ &nbsp; COPY kWh VALUE</button></div>
+</section>
+</aside>
+</main>
+<footer class="footer"><span>EX2 // CHARGE LAB — PERSONAL ESTIMATOR</span><span>MODEL ASSUMPTIONS APPLY · NOT A LIVE VEHICLE TELEMETRY</span></footer>
+</div>
+<div class="toast" id="toast">✓ &nbsp; kWh value copied</div>
+<script>
+const $=id=>document.getElementById(id);
+let selectedPower=70,selectedType='DC',lastKwh='0,0',lastTotal=0;
+const money=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const dec=(n,d=2)=>Number(n).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+function formatTime(min){if(!Number.isFinite(min)||min<=0)return '0 menit';const m=Math.max(1,Math.round(min)),h=Math.floor(m/60),r=m%60;return h?`${h} jam${r?' '+r+' menit':''}`:`${r} menit`;}
+function setRangeFill(el){const min=Number(el.min),max=Number(el.max),v=Number(el.value);el.style.setProperty('--fill',((v-min)/(max-min)*100)+'%');}
+function setTarget(v){$('target').value=Math.max(Number($('soc').value),v);update();}
+function choosePower(btn){document.querySelectorAll('.charger').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');selectedPower=Number(btn.dataset.power);selectedType=btn.dataset.type;$('customPower').value='';update();}
+function getPower(){const custom=$('customPower').value.trim();return custom===''?selectedPower:Number(custom);}
+function calculate(){
+ const soc=Number($('soc').value),target=Number($('target').value),cap=Number($('capacity').value)||40.8;
+ const eff=Math.max(.5,Math.min(1,(Number($('eff').value)||90)/100));
+ const rate=Math.max(0,Number($('rate').value)||0),pbjtRate=Math.max(0,Number($('pbjt').value)||0)/100,admin=Math.max(0,Number($('admin').value)||0);
+ const p=Math.max(0,getPower()),delta=Math.max(0,target-soc),battery=cap*delta/100,meter=battery/eff;
+ const suggested=Math.ceil((meter-1e-9)*10)/10;
+ const manual=$('billKwh').value.trim(),billKwh=manual===''?suggested:Math.max(0,Number(manual)||0);
+ const energy=billKwh*rate,pbjt=energy*pbjtRate,total=energy+pbjt+admin;
+ const chargerPower=selectedType==='DC'?Math.min(p,70):Math.min(p,7);
+ let time=0,avg=0;
+ if(selectedType==='AC'){
+   const battPower=Math.min(6.6,chargerPower*.94)*eff;
+   time=battery/Math.max(.1,battPower)*60;avg=battPower;
+ }else{
+   const mid=Math.min(55,chargerPower*.9),low=mid*.82,high=mid*.73;
+   const eLow=cap*Math.max(0,Math.min(target,30)-soc)/100;
+   const eMid=cap*Math.max(0,Math.min(target,80)-Math.max(soc,30))/100;
+   const eHigh=cap*Math.max(0,target-Math.max(soc,80))/100;
+   time=(eLow/Math.max(.1,low)+eMid/Math.max(.1,mid)+eHigh/Math.max(.1,high))*60;
+   avg=time>0?battery/(time/60):0;
+ }
+ return {soc,target,cap,eff,rate,pbjtRate,admin,p,delta,battery,meter,suggested,billKwh,energy,pbjt,total,time,avg};
+}
+function animateNumber(el,to,formatter,duration=520){
+ const from=Number(el.dataset.value||0);el.dataset.value=String(to);const start=performance.now();
+ function frame(now){const t=Math.min(1,(now-start)/duration),e=1-Math.pow(1-t,4),v=from+(to-from)*e;el.textContent=formatter(v);if(t<1)requestAnimationFrame(frame);}
+ requestAnimationFrame(frame);
+}
+function bump(el){el.classList.remove('num-change');void el.offsetWidth;el.classList.add('num-change');}
+function update(){
+ const soc=Number($('soc').value),target=Math.max(soc,Number($('target').value));$('target').value=target;
+ $('socOut').textContent=soc;$('targetOut').textContent=target;
+ $('batteryText').innerHTML=`${soc}% <em>→</em> ${target}%`;
+ $('batteryLevel').style.width=soc+'%';$('gainText').textContent='+'+(target-soc)+'% CHARGE';
+ setRangeFill($('soc'));setRangeFill($('target'));
+ document.querySelectorAll('.quick').forEach(b=>b.classList.toggle('active',Number(b.dataset.target)===target));
+ const x=calculate();
+ animateNumber($('totalCost'),x.total,v=>money(v),430);$('totalCost2').textContent=money(x.total);
+ $('batteryKwh').textContent=dec(x.battery)+' kWh';$('meterKwh').textContent=dec(x.meter)+' kWh';
+ $('timeText').textContent=formatTime(x.time);bump($('timeText'));
+ $('energyCost').textContent=money(x.energy);$('pbjtCost').textContent=money(x.pbjt);$('adminCost').textContent=money(x.admin);
+ $('pbjtLabel').textContent=dec(x.pbjtRate*100,1)+'%';
+ lastKwh=dec(x.billKwh,1);$('recommendedKwh').textContent=lastKwh+' kWh';bump($('recommendedKwh'));
+ $('kwhHint').textContent=$('billKwh').value.trim()===''?'Dibulatkan ke atas 0,1 kWh dari kebutuhan energi dispenser.':'Menggunakan nilai kWh manual yang lu masukkan.';
+ $('estimateNote').textContent=`Perkiraan waktu untuk ${selectedType} ${dec(x.p,0)} kW (daya diterima mobil dibatasi sekitar ${selectedType==='DC'?'70':'7'} kW). Durasi aktual dipengaruhi suhu baterai, SOC, kurva pengisian, dan pembagian daya dispenser.`;
+}
+function copyKwh(){const txt=lastKwh.replace(',','.')+' kWh';if(navigator.clipboard?.writeText){navigator.clipboard.writeText(txt).then(toast).catch(()=>fallback(txt));}else fallback(txt);}
+function fallback(txt){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast();}catch(e){}a.remove();}
+function toast(){$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1700);}
+function resetAll(){
+ $('soc').value=0;$('target').value=0;$('eff').value=90;$('capacity').value=40.8;$('rate').value=2466.78;$('pbjt').value=4;$('admin').value=1500;$('billKwh').value='';$('customPower').value='';
+ selectedPower=70;selectedType='DC';document.querySelectorAll('.charger').forEach(b=>b.classList.toggle('selected',Number(b.dataset.power)===70));update();
+}
+['soc','target','eff','capacity','rate','pbjt','admin','billKwh','customPower'].forEach(id=>$(id).addEventListener('input',update));
+update();
+
+// Staggered reveal as sections enter view.
+const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
+
+// Ambient particle field + occasional electric arcs. Lightweight and paused when tab is hidden.
+(()=>{
+ const canvas=$('fx'),ctx=canvas.getContext('2d');let w,h,dpr,particles=[],raf;
+ function resize(){dpr=Math.min(devicePixelRatio||1,1.7);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:Math.min(65,Math.floor(w/18))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5+.35,v:.12+Math.random()*.38,a:.12+Math.random()*.4,p:Math.random()*6.28}));}
+ function draw(t){ctx.clearRect(0,0,w,h);particles.forEach(p=>{p.y-=p.v;p.p+=.012;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}const alpha=p.a*(.55+.45*Math.sin(p.p));ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(125,174,255,${alpha})`;ctx.fill()});
+ // Draw fine luminous connections between nearby particles.
+ for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){const a=particles[i],b=particles[j],dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy);if(dist<105){ctx.strokeStyle=`rgba(91,143,226,${(1-dist/105)*.07})`;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+ raf=requestAnimationFrame(draw);}
+ resize();addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else raf=requestAnimationFrame(draw)});draw();
+})();
+
+// Interactive ripple feedback on tap/click.
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=document.createElement('span'),rect=b.getBoundingClientRect(),size=Math.max(rect.width,rect.height);r.className='ripple';r.style.width=r.style.height=size+'px';r.style.left=(e.clientX-rect.left-size/2)+'px';r.style.top=(e.clientY-rect.top-size/2)+'px';b.style.position='relative';b.style.overflow='hidden';b.appendChild(r);setTimeout(()=>r.remove(),700)});
+
+// PWA: offline app shell + native Android install prompt (HTTPS hosting required).
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker registration failed:', err));
+  });
+}
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installBtn) installBtn.hidden = false;
+});
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installBtn.hidden = true;
+  });
+}
+window.addEventListener('appinstalled', () => {
+  if (installBtn) installBtn.hidden = true;
+});
+
+</script>
+</body>
+</html>
